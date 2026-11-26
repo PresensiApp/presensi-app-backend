@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+sqlalchemy
+psycopg[binary]
+alembic
+pydantic-settings
+PyJWT
+bcrypt
+python-multipart
+face_recognition
+Pillow
+numpy
