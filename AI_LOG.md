@@ -14,7 +14,7 @@
 - [x] **Tahap 1.3:** Koneksi PostgreSQL & Model Master (`session.py`, `user.py`, `location.py`, `work_setting.py`)
 - [x] **Tahap 1.4:** Model Transaksi & Log (`attendance.py`, `attendance_log.py`, `base.py`)
 - [x] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
-- [ ] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
+- [x] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
 - [ ] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
 - [ ] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
 - [ ] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
@@ -109,3 +109,12 @@
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** Alembic memuat metadata dari seluruh model dan mengambil URL database dari konfigurasi aplikasi, bukan menyimpan kredensial di `alembic.ini`. `seed_initial_data()` menambahkan admin ADM001 dengan password yang diberikan pemanggil serta jam kerja default hanya jika masing-masing belum tersedia.
 - **Status Uji:** Siap audit; seeding dapat diuji dengan SQLite lokal, migrasi PostgreSQL menunggu kredensial yang valid.
+
+### [2026-11-30 15:33] - Tahap 1.6: Modul autentikasi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan tahapan berurutan sampai Tahap 1.7.
+- **File Dibuat:** `app/schemas/auth.py`, `app/services/auth_service.py`, `app/routers/auth_router.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Endpoint `/auth/login` menerima form OAuth2 dengan ID karyawan dan password. Service mencari user, memverifikasi hash password secara aman, lalu menerbitkan JWT berisi identitas dan role tanpa mengirim data sensitif ke response.
+- **Status Uji:** Belum diuji
