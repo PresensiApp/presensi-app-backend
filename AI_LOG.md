@@ -12,7 +12,7 @@
 - [x] **Tahap 1.1:** Konfigurasi proyek (`requirements.txt`, `.env.example`, `.gitignore`)
 - [x] **Tahap 1.2:** Core utilities (`config.py`, `time_utils.py`, `security.py`)
 - [x] **Tahap 1.3:** Koneksi PostgreSQL & Model Master (`session.py`, `user.py`, `location.py`, `work_setting.py`)
-- [ ] **Tahap 1.4:** Model Transaksi & Log (`attendance.py`, `attendance_log.py`, `base.py`)
+- [x] **Tahap 1.4:** Model Transaksi & Log (`attendance.py`, `attendance_log.py`, `base.py`)
 - [ ] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
 - [ ] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
 - [ ] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
@@ -91,3 +91,12 @@
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** Implementasi `session.py` serta model user, lokasi, dan pengaturan kerja sudah tersedia. Inisialisasi engine tidak memerlukan koneksi langsung, tetapi akses database tetap perlu diverifikasi setelah kredensial `.env` diperbaiki.
 - **Status Uji:** Siap audit; koneksi PostgreSQL belum terverifikasi karena kredensial ditolak.
+
+### [2026-11-30 15:33] - Tahap 1.4: Model transaksi dan log
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan tahapan berurutan sampai Tahap 1.7.
+- **File Dibuat:** `app/models/attendance.py`, `app/models/attendance_log.py`, `app/db/base.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Model absensi menyimpan satu catatan per karyawan per tanggal beserta waktu WIB, lokasi, dan status ketepatan waktu. Model log mencatat hasil setiap percobaan masuk/pulang, termasuk koordinat dan alasan penolakan. `base.py` mengimpor semua model agar metadata tersedia untuk Alembic.
+- **Status Uji:** Belum diuji
