@@ -15,7 +15,7 @@
 - [x] **Tahap 1.4:** Model Transaksi & Log (`attendance.py`, `attendance_log.py`, `base.py`)
 - [x] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
 - [x] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
-- [ ] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
+- [x] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
 - [ ] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
 - [ ] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
 
@@ -117,4 +117,13 @@
 - **File Dibuat:** `app/schemas/auth.py`, `app/services/auth_service.py`, `app/routers/auth_router.py`
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** Endpoint `/auth/login` menerima form OAuth2 dengan ID karyawan dan password. Service mencari user, memverifikasi hash password secara aman, lalu menerbitkan JWT berisi identitas dan role tanpa mengirim data sensitif ke response.
-- **Status Uji:** Belum diuji
+- **Status Uji:** Teruji melalui uji login SQLite lokal dan pengecekan route OpenAPI
+
+### [2026-11-30 15:33] - Tahap 1.7: Schema master data
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Membaca `AI_LOG.md` dan melanjutkan pengerjaan hingga Tahap 1.7.
+- **File Dibuat:** `app/schemas/user.py`, `app/schemas/location.py`, `app/schemas/work_setting.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Schema Pydantic memisahkan payload pembuatan, pembaruan, dan response untuk user, lokasi, serta jam kerja. Response user sengaja mengecualikan password_hash dan face_encodings, sedangkan lokasi serta waktu kerja dibatasi pada koordinat, radius, toleransi, dan format jam yang valid.
+- **Status Uji:** Teruji dengan Pydantic untuk validasi input, pembatasan response, dan penolakan nilai tidak valid
