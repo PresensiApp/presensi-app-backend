@@ -73,3 +73,12 @@
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** `time_utils.py` menyediakan waktu dan tanggal lokal dari zona waktu konfigurasi. `security.py` menyediakan hashing/verifikasi bcrypt, penerbitan dan validasi JWT, pembacaan identitas dari token, serta pembatasan akses admin. Rahasia tetap dibaca dari environment atau `.env` melalui `settings`.
 - **Status Uji:** Siap audit (smoke test lokal; belum via Swagger)
+
+### [2026-11-30 12:06] - Tahap 1.3: Koneksi PostgreSQL dan model master
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Setelah koneksi database siap, lanjutkan tahap berikutnya sesuai roadmap.
+- **File Dibuat:** `app/db/session.py`, `app/models/user.py`, `app/models/location.py`, `app/models/work_setting.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** `session.py` membuat engine dari `DATABASE_URL` dan menyediakan sesi per request. Model master mendefinisikan tabel user, lokasi kantor, dan pengaturan kerja; role user dibatasi menjadi `admin` atau `karyawan`, serta koordinat dan radius divalidasi.
+- **Status Uji:** Gagal koneksi PostgreSQL; server terjangkau tetapi kredensial pada `.env` ditolak. Tahap belum ditandai selesai.

@@ -81,7 +81,7 @@ Setiap kali user mengetik **"tahap selanjutnya"** (atau meminta lanjut), baca da
   git remote add origin https://github.com/123ammar-sha/presensi-app-backend.git
   git push -u origin main
   ```
-  Jalankan setup awal hanya sekali dan pastikan `README.md` belum ada agar tidak menambahkan judul berulang. Untuk setiap tahap setelahnya, buat branch dari `main` sebelum mengubah kode (contoh: `git switch -c tahap/1.3`), lalu setelah tahap selesai periksa perubahan dan pastikan `.env`, kredensial, serta file rahasia tidak ikut di-stage. Buat commit dengan pesan yang menyebut tahap, kemudian push branch tahap tersebut ke GitHub. Jangan mengubah atau menimpa `main` langsung setelah setup awal; merge ke `main` hanya setelah diminta user.
+  Jalankan setup awal hanya sekali dan pastikan `README.md` belum ada agar tidak menambahkan judul berulang. Setelah push awal ke `main`, gunakan branch kerja tetap `dev`; jika belum ada, buat dari `main` dengan `git switch -c dev` lalu push dengan `git push -u origin dev`. Sebelum memulai tahap berikutnya, pastikan berada di `dev` dan sinkronkan dengan `git pull origin dev`. Setelah setiap tahap selesai, periksa perubahan dan pastikan `.env`, kredensial, serta file rahasia tidak ikut di-stage, buat commit dengan pesan yang menyebut tahap, lalu push commit tersebut ke `dev`. Jangan bekerja atau push langsung ke `main`; merge `dev` ke `main` hanya setelah audit dan atas permintaan user.
 - **Context7 MCP:** Gunakan MCP `context7` bila perlu memastikan sintaks terbaru FastAPI, SQLModel, atau Alembic.
 
 ## 5. Protokol Wajib Update `AI_LOG.md`
