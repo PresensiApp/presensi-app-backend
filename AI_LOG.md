@@ -13,7 +13,7 @@
 - [x] **Tahap 1.2:** Core utilities (`config.py`, `time_utils.py`, `security.py`)
 - [x] **Tahap 1.3:** Koneksi PostgreSQL & Model Master (`session.py`, `user.py`, `location.py`, `work_setting.py`)
 - [x] **Tahap 1.4:** Model Transaksi & Log (`attendance.py`, `attendance_log.py`, `base.py`)
-- [ ] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
+- [x] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
 - [ ] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
 - [ ] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
 - [ ] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
@@ -100,3 +100,12 @@
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** Model absensi menyimpan satu catatan per karyawan per tanggal beserta waktu WIB, lokasi, dan status ketepatan waktu. Model log mencatat hasil setiap percobaan masuk/pulang, termasuk koordinat dan alasan penolakan. `base.py` mengimpor semua model agar metadata tersedia untuk Alembic.
 - **Status Uji:** Belum diuji
+
+### [2026-11-30 15:33] - Tahap 1.5: Migrasi Alembic dan seeding data awal
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan tahapan berurutan sampai Tahap 1.7.
+- **File Dibuat:** `alembic.ini`, `migrations/env.py`, `migrations/script.py.mako`, `migrations/README`, `app/db/seed.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Alembic memuat metadata dari seluruh model dan mengambil URL database dari konfigurasi aplikasi, bukan menyimpan kredensial di `alembic.ini`. `seed_initial_data()` menambahkan admin ADM001 dengan password yang diberikan pemanggil serta jam kerja default hanya jika masing-masing belum tersedia.
+- **Status Uji:** Siap audit; seeding dapat diuji dengan SQLite lokal, migrasi PostgreSQL menunggu kredensial yang valid.
