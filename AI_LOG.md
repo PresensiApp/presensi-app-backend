@@ -11,11 +11,11 @@
 
 - [x] **Tahap 1.1:** Konfigurasi proyek (`requirements.txt`, `.env.example`, `.gitignore`)
 - [x] **Tahap 1.2:** Core utilities (`config.py`, `time_utils.py`, `security.py`)
-- [ ] **Tahap 1.3:** Koneksi PostgreSQL & Model Master (`session.py`, `user.py`, `location.py`, `work_setting.py`)
-- [ ] **Tahap 1.4:** Model Transaksi & Log (`attendance.py`, `attendance_log.py`, `base.py`)
-- [ ] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
-- [ ] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
-- [ ] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
+- [x] **Tahap 1.3:** Koneksi PostgreSQL & Model Master (`session.py`, `user.py`, `location.py`, `work_setting.py`)
+- [x] **Tahap 1.4:** Model Transaksi & Log (`attendance.py`, `attendance_log.py`, `base.py`)
+- [x] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
+- [x] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
+- [x] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
 - [ ] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
 - [ ] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
 
@@ -73,3 +73,57 @@
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** `time_utils.py` menyediakan waktu dan tanggal lokal dari zona waktu konfigurasi. `security.py` menyediakan hashing/verifikasi bcrypt, penerbitan dan validasi JWT, pembacaan identitas dari token, serta pembatasan akses admin. Rahasia tetap dibaca dari environment atau `.env` melalui `settings`.
 - **Status Uji:** Siap audit (smoke test lokal; belum via Swagger)
+
+### [2026-11-30 12:06] - Tahap 1.3: Koneksi PostgreSQL dan model master
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Setelah koneksi database siap, lanjutkan tahap berikutnya sesuai roadmap.
+- **File Dibuat:** `app/db/session.py`, `app/models/user.py`, `app/models/location.py`, `app/models/work_setting.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** `session.py` membuat engine dari `DATABASE_URL` dan menyediakan sesi per request. Model master mendefinisikan tabel user, lokasi kantor, dan pengaturan kerja; role user dibatasi menjadi `admin` atau `karyawan`, serta koordinat dan radius divalidasi.
+- **Status Uji:** Gagal koneksi PostgreSQL; server terjangkau tetapi kredensial pada `.env` ditolak. Tahap belum ditandai selesai.
+
+### [2026-11-30 15:33] - Tahap 1.3: Koneksi PostgreSQL dan model master
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Membaca `AI_LOG.md` dan melanjutkan pengerjaan sampai Tahap 1.7.
+- **File Dibuat:** Tidak ada
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Implementasi `session.py` serta model user, lokasi, dan pengaturan kerja sudah tersedia. Inisialisasi engine tidak memerlukan koneksi langsung, tetapi akses database tetap perlu diverifikasi setelah kredensial `.env` diperbaiki.
+- **Status Uji:** Siap audit; koneksi PostgreSQL belum terverifikasi karena kredensial ditolak.
+
+### [2026-11-30 15:33] - Tahap 1.4: Model transaksi dan log
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan tahapan berurutan sampai Tahap 1.7.
+- **File Dibuat:** `app/models/attendance.py`, `app/models/attendance_log.py`, `app/db/base.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Model absensi menyimpan satu catatan per karyawan per tanggal beserta waktu WIB, lokasi, dan status ketepatan waktu. Model log mencatat hasil setiap percobaan masuk/pulang, termasuk koordinat dan alasan penolakan. `base.py` mengimpor semua model agar metadata tersedia untuk Alembic.
+- **Status Uji:** Belum diuji
+
+### [2026-11-30 15:33] - Tahap 1.5: Migrasi Alembic dan seeding data awal
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan tahapan berurutan sampai Tahap 1.7.
+- **File Dibuat:** `alembic.ini`, `migrations/env.py`, `migrations/script.py.mako`, `migrations/README`, `app/db/seed.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Alembic memuat metadata dari seluruh model dan mengambil URL database dari konfigurasi aplikasi, bukan menyimpan kredensial di `alembic.ini`. `seed_initial_data()` menambahkan admin ADM001 dengan password yang diberikan pemanggil serta jam kerja default hanya jika masing-masing belum tersedia.
+- **Status Uji:** Siap audit; seeding dapat diuji dengan SQLite lokal, migrasi PostgreSQL menunggu kredensial yang valid.
+
+### [2026-11-30 15:33] - Tahap 1.6: Modul autentikasi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan tahapan berurutan sampai Tahap 1.7.
+- **File Dibuat:** `app/schemas/auth.py`, `app/services/auth_service.py`, `app/routers/auth_router.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Endpoint `/auth/login` menerima form OAuth2 dengan ID karyawan dan password. Service mencari user, memverifikasi hash password secara aman, lalu menerbitkan JWT berisi identitas dan role tanpa mengirim data sensitif ke response.
+- **Status Uji:** Teruji melalui uji login SQLite lokal dan pengecekan route OpenAPI
+
+### [2026-11-30 15:33] - Tahap 1.7: Schema master data
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Membaca `AI_LOG.md` dan melanjutkan pengerjaan hingga Tahap 1.7.
+- **File Dibuat:** `app/schemas/user.py`, `app/schemas/location.py`, `app/schemas/work_setting.py`
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Schema Pydantic memisahkan payload pembuatan, pembaruan, dan response untuk user, lokasi, serta jam kerja. Response user sengaja mengecualikan password_hash dan face_encodings, sedangkan lokasi serta waktu kerja dibatasi pada koordinat, radius, toleransi, dan format jam yang valid.
+- **Status Uji:** Teruji dengan Pydantic untuk validasi input, pembatasan response, dan penolakan nilai tidak valid
