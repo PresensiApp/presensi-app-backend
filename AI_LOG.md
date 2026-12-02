@@ -16,7 +16,7 @@
 - [x] **Tahap 1.5:** Migrasi Alembic & Seeding (`alembic`, `seed.py`)
 - [x] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
 - [x] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
-- [ ] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
+- [x] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
 - [ ] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
 
 ### Minggu 2 — Geofencing, Face Recognition, & Absensi
@@ -127,3 +127,12 @@
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** Schema Pydantic memisahkan payload pembuatan, pembaruan, dan response untuk user, lokasi, serta jam kerja. Response user sengaja mengecualikan password_hash dan face_encodings, sedangkan lokasi serta waktu kerja dibatasi pada koordinat, radius, toleransi, dan format jam yang valid.
 - **Status Uji:** Teruji dengan Pydantic untuk validasi input, pembatasan response, dan penolakan nilai tidak valid
+
+### [2026-12-02 08:48] - Tahap 1.8: Router master data dan entry point
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Menyelesaikan Tahap 1.8 sesuai roadmap.
+- **File Dibuat:** `app/routers/user_router.py`, `app/routers/location_router.py`, `app/main.py`
+- **File Diubah:** `app/db/base.py`, `AI_LOG.md`
+- **Alur Kode:** Router user menyediakan CRUD admin untuk akun; router lokasi mengelola lokasi kantor dan pengaturan kerja. Router melindungi operasi master dengan JWT role admin, melakukan hash password, memvalidasi payload, serta tidak mengembalikan data sensitif. `main.py` membuat aplikasi FastAPI, memasang CORS, mendaftarkan router autentikasi dan master, serta menyediakan endpoint status. `base.py` mengekspor `SQLModel` agar metadata model dapat diimpor oleh Alembic.
+- **Status Uji:** Teruji dengan TestClient dan SQLite lokal untuk login, akses admin, CRUD user/lokasi, pengaturan kerja, keamanan response, import aplikasi, metadata, serta OpenAPI; PostgreSQL belum diverifikasi.
