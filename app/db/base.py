@@ -1,3 +1,5 @@
+from sqlmodel import SQLModel
+
 from app.models.attendance import Attendance
 from app.models.attendance_log import AttendanceLog
 from app.models.location import Location
@@ -9,5 +11,6 @@ __all__ = [
     "AttendanceLog",
     "Location",
     "PengaturanKerja",
+    "SQLModel",
     "User",
 ]
