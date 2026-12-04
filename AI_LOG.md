@@ -17,7 +17,7 @@
 - [x] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
 - [x] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
 - [x] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
-- [ ] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
+- [x] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
 
 ### Minggu 2 — Geofencing, Face Recognition, & Absensi
 
@@ -136,3 +136,12 @@
 - **File Diubah:** `app/db/base.py`, `AI_LOG.md`
 - **Alur Kode:** Router user menyediakan CRUD admin untuk akun; router lokasi mengelola lokasi kantor dan pengaturan kerja. Router melindungi operasi master dengan JWT role admin, melakukan hash password, memvalidasi payload, serta tidak mengembalikan data sensitif. `main.py` membuat aplikasi FastAPI, memasang CORS, mendaftarkan router autentikasi dan master, serta menyediakan endpoint status. `base.py` mengekspor `SQLModel` agar metadata model dapat diimpor oleh Alembic.
 - **Status Uji:** Teruji dengan TestClient dan SQLite lokal untuk login, akses admin, CRUD user/lokasi, pengaturan kerja, keamanan response, import aplikasi, metadata, serta OpenAPI; PostgreSQL belum diverifikasi.
+
+### [2026-12-04 10:12] - Audit Minggu 1: Verifikasi PostgreSQL, skema, dan API
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melakukan audit Minggu 1 setelah migrasi dijalankan oleh user; tidak menjalankan migrasi atau mengubah isi database.
+- **File Dibuat:** Tidak ada
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Pemeriksaan baca-saja mengonfirmasi aplikasi tersambung ke PostgreSQL `presensi_db`, revisi `ce62d3548a29` berstatus head, dan lima tabel aplikasi beserta primary key, foreign key, serta unique constraint hadir. `alembic check` tidak menemukan perbedaan metadata. `/docs` dan OpenAPI berhasil diakses; response user tidak memaparkan `password_hash` maupun `face_encodings`.
+- **Status Uji:** Audit struktur, koneksi PostgreSQL, Alembic, Swagger, dan smoke test API lulus. Database masih kosong (belum ada admin, konfigurasi kerja, lokasi, atau absensi); seed belum dijalankan. File revisi awal dan perubahan template Alembic masih belum tersimpan di Git.
