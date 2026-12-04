@@ -26,3 +26,15 @@ class LocationResponse(BaseModel):
     longitude: float
     radius_meters: int
     is_active: bool
+
+
+class PositionInput(BaseModel):
+    latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
+    longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
+
+
+class LocationCheckResponse(BaseModel):
+    kantor_terdekat: str
+    jarak_meter: float
+    radius_meter: int
+    di_dalam_radius: bool

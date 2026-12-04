@@ -21,7 +21,7 @@
 
 ### Minggu 2 — Geofencing, Face Recognition, & Absensi
 
-- [ ] **Tahap 2.1:** Geofencing Haversine (`geofence_service.py` + `/cek-lokasi`)
+- [x] **Tahap 2.1:** Geofencing Haversine (`geofence_service.py` + `/cek-lokasi`)
 - [ ] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
 - [ ] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
 - [ ] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
@@ -145,3 +145,12 @@
 - **File Diubah:** `AI_LOG.md`
 - **Alur Kode:** Pemeriksaan baca-saja mengonfirmasi aplikasi tersambung ke PostgreSQL `presensi_db`, revisi `ce62d3548a29` berstatus head, dan lima tabel aplikasi beserta primary key, foreign key, serta unique constraint hadir. `alembic check` tidak menemukan perbedaan metadata. `/docs` dan OpenAPI berhasil diakses; response user tidak memaparkan `password_hash` maupun `face_encodings`.
 - **Status Uji:** Audit struktur, koneksi PostgreSQL, Alembic, Swagger, dan smoke test API lulus. Database masih kosong (belum ada admin, konfigurasi kerja, lokasi, atau absensi); seed belum dijalankan. File revisi awal dan perubahan template Alembic masih belum tersimpan di Git.
+
+### [2026-12-04 10:27] - Tahap 2.1: Geofencing Haversine
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan pengembangan Tahap 2.1 sesuai roadmap.
+- **File Dibuat:** `app/services/geofence_service.py`, `tests/test_geofence.py`
+- **File Diubah:** `app/routers/location_router.py`, `app/schemas/location.py`, `AI_LOG.md`
+- **Alur Kode:** Endpoint login `POST /cek-lokasi` menerima `latitude` dan `longitude`, memilih lokasi aktif terdekat dengan rumus Haversine, lalu mengembalikan `kantor_terdekat`, `jarak_meter`, `radius_meter`, dan `di_dalam_radius` sesuai kontrak repository lama. Jika tidak ada lokasi aktif, endpoint mengembalikan HTTP 404.
+- **Status Uji:** 7 uji unit SQLite lulus untuk jarak, lokasi aktif terdekat, field response, validasi koordinat, autentikasi OpenAPI, dan kasus tanpa lokasi aktif; `compileall`, diagnostik Pylance, serta `git diff --check` lulus. Siap audit manual melalui Swagger.

@@ -4,16 +4,19 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from app.core.security import require_admin
+from app.core.security import get_current_user, require_admin
 from app.db.session import get_session
 from app.models.location import Location
 from app.models.work_setting import PengaturanKerja
 from app.schemas.location import (
+    LocationCheckResponse,
     LocationCreate,
     LocationResponse,
     LocationUpdate,
+    PositionInput,
 )
 from app.schemas.work_setting import WorkSettingResponse, WorkSettingUpdate
+from app.services.geofence_service import find_nearest_active_location
 
 
 router = APIRouter(tags=["Lokasi dan Pengaturan Kerja"])
@@ -159,3 +162,30 @@ def update_work_setting(
     session.commit()
     session.refresh(work_setting)
     return work_setting
+
+
+@router.post("/cek-lokasi", response_model=LocationCheckResponse)
+# Memeriksa kantor aktif terdekat untuk koordinat pengguna yang sudah login.
+def check_location(
+    position: PositionInput,
+    session: Annotated[Session, Depends(get_session)],
+    _: Annotated[dict, Depends(get_current_user)],
+) -> LocationCheckResponse:
+    nearest = find_nearest_active_location(
+        session,
+        position.latitude,
+        position.longitude,
+    )
+    if nearest is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Belum ada lokasi kantor",
+        )
+
+    location, distance_meters = nearest
+    return LocationCheckResponse(
+        kantor_terdekat=location.nama,
+        jarak_meter=round(distance_meters, 1),
+        radius_meter=location.radius_meters,
+        di_dalam_radius=distance_meters <= location.radius_meters,
+    )
