@@ -32,6 +32,7 @@ class AttendanceLog(SQLModel, table=True):
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
     jarak_meter: float | None = Field(default=None, ge=0)
+    jarak_wajah: float | None = Field(default=None, ge=0)
     dibuat_pada: datetime = Field(
         default_factory=now_wib,
         sa_type=DateTime(timezone=True),
