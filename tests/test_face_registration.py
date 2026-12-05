@@ -14,7 +14,10 @@ from sqlmodel import Session, SQLModel, create_engine
 from app.main import app
 from app.models.user import User
 from app.routers.user_router import register_user_faces
-from app.services.face_service import extract_face_encoding
+from app.services.face_service import (
+    extract_face_encoding,
+    minimum_face_distance,
+)
 
 
 class FaceRegistrationTests(unittest.TestCase):
@@ -83,6 +86,21 @@ class FaceRegistrationTests(unittest.TestCase):
             multiple_faces.exception.detail,
             "Terdeteksi lebih dari satu wajah",
         )
+
+    # Memilih jarak terdekat dari beberapa encoding master.
+    def test_minimum_face_distance_returns_closest_encoding(self) -> None:
+        stored_encodings = json.dumps([[0.0] * 128, [0.2] * 128])
+
+        distance = minimum_face_distance(stored_encodings, [0.2] * 128)
+
+        self.assertAlmostEqual(distance, 0.0, places=6)
+
+    # Mengangkat error eksplisit jika data master wajah tidak valid.
+    def test_minimum_face_distance_rejects_invalid_master_data(self) -> None:
+        for stored_encodings in ("not json", json.dumps([[0.1] * 127])):
+            with self.subTest(stored_encodings=stored_encodings):
+                with self.assertRaises(RuntimeError):
+                    minimum_face_distance(stored_encodings, [0.1] * 128)
 
     # Menyimpan semua encoding secara utuh dan mengembalikan jumlah foto.
     def test_register_user_faces_persists_encodings_and_count(self) -> None:

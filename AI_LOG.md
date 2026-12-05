@@ -24,7 +24,7 @@
 - [x] **Tahap 2.1:** Geofencing Haversine (`geofence_service.py` + `/cek-lokasi`)
 - [x] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
 - [x] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
-- [ ] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
+- [x] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
 - [ ] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
 - [ ] **Audit Minggu 2:** Uji skenario sukses/gagal & cek tabel `attendance_logs`
 
@@ -172,3 +172,12 @@
 - **File Diubah:** `app/models/attendance.py`, `app/models/attendance_log.py`, `AI_LOG.md`
 - **Alur Kode:** `record_attendance_log()` mencatat percobaan dalam transaksi sendiri, termasuk waktu server WIB, lokasi, hasil, `jarak_meter`, dan `jarak_wajah`. Schema response mempertahankan field publik lama (`waktu`, `jenis`, `hasil`, `jarak_masuk`, `jarak_pulang`) dengan pemetaan ke kolom internal. Kolom nullable baru ditambahkan tanpa menghapus `jarak_meter` lama.
 - **Status Uji:** 16 uji unit SQLite lulus; `pip check`, `compileall`, diagnostik Pylance pada schema/service/migrasi, serta pemeriksaan whitespace lulus. SQL migrasi PostgreSQL hanya dipreview (`alembic upgrade --sql`), belum diterapkan ke database.
+
+### [2026-12-05 21:13] - Tahap 2.4: Orkestrasi Check-in/Check-out
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan pengembangan Tahap 2.4.
+- **File Dibuat:** `app/services/attendance_service.py`, `tests/test_attendance_service.py`
+- **File Diubah:** `app/services/face_service.py`, `tests/test_face_registration.py`, `AI_LOG.md`
+- **Alur Kode:** Service check-in memeriksa duplikasi harian, radius kantor aktif, pendaftaran dan kecocokan wajah, lalu menentukan status tepat waktu/terlambat dari pengaturan kerja WIB dan menyimpan jarak serta absensi. Check-out memerlukan check-in hari ini, memvalidasi lokasi/wajah, dan mengisi waktu serta jarak pulang. Percobaan radius/wajah yang ditolak dan absensi berhasil dicatat melalui log service. Update check-out memakai kondisi atomik agar request bersamaan tidak membuat check-out ganda.
+- **Status Uji:** 30 uji unit SQLite lulus termasuk skenario sukses/gagal, konflik check-out, pembandingan encoding, dan log; `pip check`, `compileall`, diagnostik Pylance, serta `git diff --check` lulus. Revisi database PostgreSQL `337022cee804` terverifikasi sebagai `head`, sehingga kolom metrik Tahap 2.3 sudah tersedia.
