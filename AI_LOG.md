@@ -22,7 +22,7 @@
 ### Minggu 2 — Geofencing, Face Recognition, & Absensi
 
 - [x] **Tahap 2.1:** Geofencing Haversine (`geofence_service.py` + `/cek-lokasi`)
-- [ ] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
+- [x] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
 - [ ] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
 - [ ] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
 - [ ] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
@@ -154,3 +154,12 @@
 - **File Diubah:** `app/routers/location_router.py`, `app/schemas/location.py`, `AI_LOG.md`
 - **Alur Kode:** Endpoint login `POST /cek-lokasi` menerima `latitude` dan `longitude`, memilih lokasi aktif terdekat dengan rumus Haversine, lalu mengembalikan `kantor_terdekat`, `jarak_meter`, `radius_meter`, dan `di_dalam_radius` sesuai kontrak repository lama. Jika tidak ada lokasi aktif, endpoint mengembalikan HTTP 404.
 - **Status Uji:** 7 uji unit SQLite lulus untuk jarak, lokasi aktif terdekat, field response, validasi koordinat, autentikasi OpenAPI, dan kasus tanpa lokasi aktif; `compileall`, diagnostik Pylance, serta `git diff --check` lulus. Siap audit manual melalui Swagger.
+
+### [2026-12-05 14:29] - Tahap 2.2: Verifikasi Wajah
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan pengembangan Tahap 2.2.
+- **File Dibuat:** `app/services/face_service.py`, `tests/test_face_registration.py`
+- **File Diubah:** `app/routers/user_router.py`, `app/schemas/user.py`, `requirements.txt`, `AI_LOG.md`
+- **Alur Kode:** Admin mengunggah 1–3 file `foto` melalui multipart ke `/users/{user_id}/wajah`. Service membuka gambar, mengubahnya ke RGB, membatasi sisi terpanjang ke 640 piksel, lalu mengekstrak tepat satu encoding wajah 128-D per foto. Router menyimpan daftar encoding sebagai JSON di `face_encodings` tanpa mengeksposnya, dan mengembalikan hanya `jumlah_foto`. Encoder berjalan di threadpool agar tidak memblokir event loop. `setuptools<81` ditambahkan karena `face_recognition_models` membutuhkan `pkg_resources`.
+- **Status Uji:** 13 uji unit SQLite lulus, termasuk encoding dimensi, gambar/wajah tidak valid, batas jumlah foto, penyimpanan, autentikasi dan kontrak OpenAPI; `pip check`, `compileall`, diagnostik Pylance, dan `git diff --check` lulus. Encoder wajah asli belum diuji dengan foto nyata; siap audit manual.

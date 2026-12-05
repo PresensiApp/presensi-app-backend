@@ -9,5 +9,6 @@ PyJWT
 bcrypt
 python-multipart
 face_recognition
+setuptools<81
 Pillow
 numpy
