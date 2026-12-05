@@ -23,7 +23,7 @@
 
 - [x] **Tahap 2.1:** Geofencing Haversine (`geofence_service.py` + `/cek-lokasi`)
 - [x] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
-- [ ] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
+- [x] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
 - [ ] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
 - [ ] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
 - [ ] **Audit Minggu 2:** Uji skenario sukses/gagal & cek tabel `attendance_logs`
@@ -163,3 +163,12 @@
 - **File Diubah:** `app/routers/user_router.py`, `app/schemas/user.py`, `requirements.txt`, `AI_LOG.md`
 - **Alur Kode:** Admin mengunggah 1–3 file `foto` melalui multipart ke `/users/{user_id}/wajah`. Service membuka gambar, mengubahnya ke RGB, membatasi sisi terpanjang ke 640 piksel, lalu mengekstrak tepat satu encoding wajah 128-D per foto. Router menyimpan daftar encoding sebagai JSON di `face_encodings` tanpa mengeksposnya, dan mengembalikan hanya `jumlah_foto`. Encoder berjalan di threadpool agar tidak memblokir event loop. `setuptools<81` ditambahkan karena `face_recognition_models` membutuhkan `pkg_resources`.
 - **Status Uji:** 13 uji unit SQLite lulus, termasuk encoding dimensi, gambar/wajah tidak valid, batas jumlah foto, penyimpanan, autentikasi dan kontrak OpenAPI; `pip check`, `compileall`, diagnostik Pylance, dan `git diff --check` lulus. Encoder wajah asli belum diuji dengan foto nyata; siap audit manual.
+
+### [2026-12-05 15:09] - Tahap 2.3: Audit Log dan Schema Absensi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan Tahap 2.3 serta menambahkan kolom metrik yang belum tersedia agar data jarak wajah dan jarak masuk/pulang dapat tersimpan.
+- **File Dibuat:** `app/services/log_service.py`, `app/schemas/attendance.py`, `migrations/versions/337022cee804_add_attendance_distance_metrics.py`, `tests/test_attendance_schemas.py`, `tests/test_log_service.py`
+- **File Diubah:** `app/models/attendance.py`, `app/models/attendance_log.py`, `AI_LOG.md`
+- **Alur Kode:** `record_attendance_log()` mencatat percobaan dalam transaksi sendiri, termasuk waktu server WIB, lokasi, hasil, `jarak_meter`, dan `jarak_wajah`. Schema response mempertahankan field publik lama (`waktu`, `jenis`, `hasil`, `jarak_masuk`, `jarak_pulang`) dengan pemetaan ke kolom internal. Kolom nullable baru ditambahkan tanpa menghapus `jarak_meter` lama.
+- **Status Uji:** 16 uji unit SQLite lulus; `pip check`, `compileall`, diagnostik Pylance pada schema/service/migrasi, serta pemeriksaan whitespace lulus. SQL migrasi PostgreSQL hanya dipreview (`alembic upgrade --sql`), belum diterapkan ke database.

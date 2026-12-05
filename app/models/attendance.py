@@ -31,3 +31,5 @@ class Attendance(SQLModel, table=True):
     )
     status: str = Field(max_length=20)
     jarak_meter: float | None = Field(default=None, ge=0)
+    jarak_masuk: float | None = Field(default=None, ge=0)
+    jarak_pulang: float | None = Field(default=None, ge=0)
