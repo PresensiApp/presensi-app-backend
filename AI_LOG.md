@@ -199,4 +199,4 @@
 - **File Dibuat:** `tests/test_user_profile.py`
 - **File Diubah:** `app/routers/auth_router.py`, `AI_LOG.md`
 - **Alur Kode:** `GET /saya` memvalidasi bearer JWT, memakai `sub` (`employee_id`) untuk mengambil profil dari database, lalu mengembalikan `id`, `employee_id`, `nama`, `jabatan`, dan `role` melalui `UserResponse`. `password_hash` dan `face_encodings` tidak dikirim. Jalur login tetap `/auth/login`.
-- **Status Uji:** 4 uji route lulus untuk autentikasi, pemetaan profil dari identitas JWT, response publik tanpa data rahasia, user yang sudah tidak ada, dan OpenAPI. Seluruh 35 uji yang tersedia lulus; satu audit PostgreSQL dilewati karena flag integrasi tidak diaktifkan. `compileall`, `pip check`, dan `git diff --check` lulus.
+- **Status Uji:** 4 uji route lulus untuk autentikasi, pemetaan profil dari identitas JWT, response publik tanpa data rahasia, user yang sudah tidak ada, dan OpenAPI. Dari 35 uji keseluruhan, 34 lulus dan satu audit PostgreSQL dilewati karena flag integrasi tidak diaktifkan. `compileall`, `pip check`, dan `git diff --check` lulus.
