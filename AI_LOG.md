@@ -27,6 +27,7 @@
 - [x] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
 - [x] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
 - [x] **Audit Minggu 2:** Uji skenario sukses/gagal & cek tabel `attendance_logs`
+- [x] **Tambahan setelah Tahap 2.5:** Profil user login mengikuti repository lama (`GET /saya`)
 
 ### Minggu 3 — Laporan Admin & Finalisasi
 
@@ -190,3 +191,12 @@
 - **File Diubah:** `app/main.py`, `requirements.txt`, `AI_LOG.md`
 - **Alur Kode:** Router mendaftarkan `POST /absen/masuk`, `POST /absen/pulang`, dan `GET /absen/saya`. Endpoint memakai bearer JWT untuk mengambil identitas karyawan dari database, menerima koordinat serta foto multipart, meneruskan check-in/check-out ke service, dan membatasi riwayat pada karyawan yang sedang login.
 - **Status Uji:** Audit end-to-end via HTTP pada PostgreSQL `presensi_db` lulus untuk autentikasi, radius ditolak, wajah tidak cocok, check-in dan check-out berhasil, duplikasi keduanya, riwayat, response, serta baris audit PostgreSQL. Fixture tes dibersihkan; tabel transaksi/log kembali kosong. Revisi `337022cee804` adalah head dan `alembic check` tidak menemukan perubahan skema. `compileall`, `pip check`, OpenAPI, dan `git diff --check` lulus. Ekstraksi/pencocokan wajah dimock; pemrosesan foto wajah nyata belum diuji.
+
+### [2026-12-06 14:32] - Tambahan pasca Tahap 2.5: Profil pengguna login
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Menambahkan endpoint profil pengguna yang mengikuti kontrak `GET /saya` pada repository lama.
+- **File Dibuat:** `tests/test_user_profile.py`
+- **File Diubah:** `app/routers/auth_router.py`, `AI_LOG.md`
+- **Alur Kode:** `GET /saya` memvalidasi bearer JWT, memakai `sub` (`employee_id`) untuk mengambil profil dari database, lalu mengembalikan `id`, `employee_id`, `nama`, `jabatan`, dan `role` melalui `UserResponse`. `password_hash` dan `face_encodings` tidak dikirim. Jalur login tetap `/auth/login`.
+- **Status Uji:** 4 uji route lulus untuk autentikasi, pemetaan profil dari identitas JWT, response publik tanpa data rahasia, user yang sudah tidak ada, dan OpenAPI. Seluruh 35 uji yang tersedia lulus; satu audit PostgreSQL dilewati karena flag integrasi tidak diaktifkan. `compileall`, `pip check`, dan `git diff --check` lulus.
