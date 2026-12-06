@@ -25,8 +25,8 @@
 - [x] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
 - [x] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
 - [x] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
-- [ ] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
-- [ ] **Audit Minggu 2:** Uji skenario sukses/gagal & cek tabel `attendance_logs`
+- [x] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
+- [x] **Audit Minggu 2:** Uji skenario sukses/gagal & cek tabel `attendance_logs`
 
 ### Minggu 3 — Laporan Admin & Finalisasi
 
@@ -181,3 +181,12 @@
 - **File Diubah:** `app/services/face_service.py`, `tests/test_face_registration.py`, `AI_LOG.md`
 - **Alur Kode:** Service check-in memeriksa duplikasi harian, radius kantor aktif, pendaftaran dan kecocokan wajah, lalu menentukan status tepat waktu/terlambat dari pengaturan kerja WIB dan menyimpan jarak serta absensi. Check-out memerlukan check-in hari ini, memvalidasi lokasi/wajah, dan mengisi waktu serta jarak pulang. Percobaan radius/wajah yang ditolak dan absensi berhasil dicatat melalui log service. Update check-out memakai kondisi atomik agar request bersamaan tidak membuat check-out ganda.
 - **Status Uji:** 30 uji unit SQLite lulus termasuk skenario sukses/gagal, konflik check-out, pembandingan encoding, dan log; `pip check`, `compileall`, diagnostik Pylance, serta `git diff --check` lulus. Revisi database PostgreSQL `337022cee804` terverifikasi sebagai `head`, sehingga kolom metrik Tahap 2.3 sudah tersedia.
+
+### [2026-12-06 12:57] - Tahap 2.5 & Audit Minggu 2: Router Absensi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Menyelesaikan Tahap 2.5 dan menjalankan audit Minggu 2 menggunakan PostgreSQL.
+- **File Dibuat:** `app/routers/attendance_router.py`, `tests/test_attendance_router_postgres.py`
+- **File Diubah:** `app/main.py`, `requirements.txt`, `AI_LOG.md`
+- **Alur Kode:** Router mendaftarkan `POST /absen/masuk`, `POST /absen/pulang`, dan `GET /absen/saya`. Endpoint memakai bearer JWT untuk mengambil identitas karyawan dari database, menerima koordinat serta foto multipart, meneruskan check-in/check-out ke service, dan membatasi riwayat pada karyawan yang sedang login.
+- **Status Uji:** Audit end-to-end via HTTP pada PostgreSQL `presensi_db` lulus untuk autentikasi, radius ditolak, wajah tidak cocok, check-in dan check-out berhasil, duplikasi keduanya, riwayat, response, serta baris audit PostgreSQL. Fixture tes dibersihkan; tabel transaksi/log kembali kosong. Revisi `337022cee804` adalah head dan `alembic check` tidak menemukan perubahan skema. `compileall`, `pip check`, OpenAPI, dan `git diff --check` lulus. Ekstraksi/pencocokan wajah dimock; pemrosesan foto wajah nyata belum diuji.
