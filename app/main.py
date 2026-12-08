@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.routers.attendance_router import router as attendance_router
 from app.routers.auth_router import router as auth_router
 from app.routers.location_router import router as location_router
+from app.routers.report_router import router as report_router
 from app.routers.user_router import router as user_router
 
 
@@ -23,6 +25,8 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(location_router)
+app.include_router(attendance_router)
+app.include_router(report_router)
 
 
 @app.get("/", tags=["Status"])

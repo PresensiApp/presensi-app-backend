@@ -24,3 +24,7 @@ class UserResponse(BaseModel):
     nama: str
     jabatan: str | None = None
     role: str
+
+
+class FaceRegistrationResponse(BaseModel):
+    jumlah_foto: int

@@ -8,6 +8,8 @@ pydantic-settings
 PyJWT
 bcrypt
 python-multipart
+httpx
 face_recognition
+setuptools<81
 Pillow
 numpy

@@ -1,13 +1,29 @@
+import json
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
+from starlette.concurrency import run_in_threadpool
 
 from app.core.security import hash_password, require_admin
 from app.db.session import get_session
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse, UserUpdate
+from app.schemas.user import (
+    FaceRegistrationResponse,
+    UserCreate,
+    UserResponse,
+    UserUpdate,
+)
+from app.services.face_service import extract_face_encoding
 
 
 router = APIRouter(prefix="/users", tags=["Pengguna"])
@@ -178,3 +194,44 @@ def delete_user(
             detail="User tidak dapat dihapus karena masih memiliki data terkait.",
         ) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{user_id}/wajah",
+    response_model=FaceRegistrationResponse,
+)
+# Menyimpan encoding dari satu sampai tiga foto untuk user yang dipilih admin.
+async def register_user_faces(
+    user_id: int,
+    foto: Annotated[list[UploadFile], File(...)],
+    session: Annotated[Session, Depends(get_session)],
+    _: Annotated[dict, Depends(require_admin)],
+) -> FaceRegistrationResponse:
+    try:
+        if not 1 <= len(foto) <= 3:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Kirim 1 sampai 3 foto",
+            )
+
+        user = session.get(User, user_id)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User tidak ditemukan",
+            )
+
+        encodings = []
+        for photo in foto:
+            image_bytes = await photo.read()
+            encodings.append(
+                await run_in_threadpool(extract_face_encoding, image_bytes)
+            )
+
+        user.face_encodings = json.dumps(encodings)
+        session.add(user)
+        session.commit()
+        return FaceRegistrationResponse(jumlah_foto=len(encodings))
+    finally:
+        for photo in foto:
+            await photo.close()

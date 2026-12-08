@@ -17,20 +17,21 @@
 - [x] **Tahap 1.6:** Modul Autentikasi (`schemas/auth.py`, `auth_service.py`, `auth_router.py`)
 - [x] **Tahap 1.7:** Schema Master Data (`schemas/user.py`, `schemas/location.py`, `schemas/work_setting.py`)
 - [x] **Tahap 1.8:** Router Master & Entry Point (`user_router.py`, `location_router.py`, `main.py`)
-- [ ] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
+- [x] **Audit Minggu 1:** Verifikasi struktur, PostgreSQL, & Swagger `/docs`
 
 ### Minggu 2 — Geofencing, Face Recognition, & Absensi
 
-- [ ] **Tahap 2.1:** Geofencing Haversine (`geofence_service.py` + `/cek-lokasi`)
-- [ ] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
-- [ ] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
-- [ ] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
-- [ ] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
-- [ ] **Audit Minggu 2:** Uji skenario sukses/gagal & cek tabel `attendance_logs`
+- [x] **Tahap 2.1:** Geofencing Haversine (`geofence_service.py` + `/cek-lokasi`)
+- [x] **Tahap 2.2:** Verifikasi Wajah (`face_service.py` + `/users/{id}/wajah`)
+- [x] **Tahap 2.3:** Audit Log & Schema Absensi (`log_service.py`, `schemas/attendance.py`)
+- [x] **Tahap 2.4:** Orkestrasi Check-in/Check-out (`attendance_service.py`)
+- [x] **Tahap 2.5:** Router Absensi (`attendance_router.py` + update `main.py`)
+- [x] **Audit Minggu 2:** Uji skenario sukses/gagal & cek tabel `attendance_logs`
+- [x] **Tambahan setelah Tahap 2.5:** Profil user login mengikuti repository lama (`GET /saya`)
 
 ### Minggu 3 — Laporan Admin & Finalisasi
 
-- [ ] **Tahap 3.1:** Laporan Admin (`schemas/report.py`, `report_router.py` + update `main.py`)
+- [x] **Tahap 3.1:** Laporan Admin (`schemas/report.py`, `report_router.py` + update `main.py`)
 - [ ] **Tahap 3.2:** Validasi Edge-case & Dokumentasi `README.md`
 - [ ] **Audit Minggu 3:** Uji end-to-end & finalisasi `AI_LOG.md`
 
@@ -136,3 +137,75 @@
 - **File Diubah:** `app/db/base.py`, `AI_LOG.md`
 - **Alur Kode:** Router user menyediakan CRUD admin untuk akun; router lokasi mengelola lokasi kantor dan pengaturan kerja. Router melindungi operasi master dengan JWT role admin, melakukan hash password, memvalidasi payload, serta tidak mengembalikan data sensitif. `main.py` membuat aplikasi FastAPI, memasang CORS, mendaftarkan router autentikasi dan master, serta menyediakan endpoint status. `base.py` mengekspor `SQLModel` agar metadata model dapat diimpor oleh Alembic.
 - **Status Uji:** Teruji dengan TestClient dan SQLite lokal untuk login, akses admin, CRUD user/lokasi, pengaturan kerja, keamanan response, import aplikasi, metadata, serta OpenAPI; PostgreSQL belum diverifikasi.
+
+### [2026-12-04 10:12] - Audit Minggu 1: Verifikasi PostgreSQL, skema, dan API
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melakukan audit Minggu 1 setelah migrasi dijalankan oleh user; tidak menjalankan migrasi atau mengubah isi database.
+- **File Dibuat:** Tidak ada
+- **File Diubah:** `AI_LOG.md`
+- **Alur Kode:** Pemeriksaan baca-saja mengonfirmasi aplikasi tersambung ke PostgreSQL `presensi_db`, revisi `ce62d3548a29` berstatus head, dan lima tabel aplikasi beserta primary key, foreign key, serta unique constraint hadir. `alembic check` tidak menemukan perbedaan metadata. `/docs` dan OpenAPI berhasil diakses; response user tidak memaparkan `password_hash` maupun `face_encodings`.
+- **Status Uji:** Audit struktur, koneksi PostgreSQL, Alembic, Swagger, dan smoke test API lulus. Database masih kosong (belum ada admin, konfigurasi kerja, lokasi, atau absensi); seed belum dijalankan. File revisi awal dan perubahan template Alembic masih belum tersimpan di Git.
+
+### [2026-12-04 10:27] - Tahap 2.1: Geofencing Haversine
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan pengembangan Tahap 2.1 sesuai roadmap.
+- **File Dibuat:** `app/services/geofence_service.py`, `tests/test_geofence.py`
+- **File Diubah:** `app/routers/location_router.py`, `app/schemas/location.py`, `AI_LOG.md`
+- **Alur Kode:** Endpoint login `POST /cek-lokasi` menerima `latitude` dan `longitude`, memilih lokasi aktif terdekat dengan rumus Haversine, lalu mengembalikan `kantor_terdekat`, `jarak_meter`, `radius_meter`, dan `di_dalam_radius` sesuai kontrak repository lama. Jika tidak ada lokasi aktif, endpoint mengembalikan HTTP 404.
+- **Status Uji:** 7 uji unit SQLite lulus untuk jarak, lokasi aktif terdekat, field response, validasi koordinat, autentikasi OpenAPI, dan kasus tanpa lokasi aktif; `compileall`, diagnostik Pylance, serta `git diff --check` lulus. Siap audit manual melalui Swagger.
+
+### [2026-12-05 14:29] - Tahap 2.2: Verifikasi Wajah
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan pengembangan Tahap 2.2.
+- **File Dibuat:** `app/services/face_service.py`, `tests/test_face_registration.py`
+- **File Diubah:** `app/routers/user_router.py`, `app/schemas/user.py`, `requirements.txt`, `AI_LOG.md`
+- **Alur Kode:** Admin mengunggah 1–3 file `foto` melalui multipart ke `/users/{user_id}/wajah`. Service membuka gambar, mengubahnya ke RGB, membatasi sisi terpanjang ke 640 piksel, lalu mengekstrak tepat satu encoding wajah 128-D per foto. Router menyimpan daftar encoding sebagai JSON di `face_encodings` tanpa mengeksposnya, dan mengembalikan hanya `jumlah_foto`. Encoder berjalan di threadpool agar tidak memblokir event loop. `setuptools<81` ditambahkan karena `face_recognition_models` membutuhkan `pkg_resources`.
+- **Status Uji:** 13 uji unit SQLite lulus, termasuk encoding dimensi, gambar/wajah tidak valid, batas jumlah foto, penyimpanan, autentikasi dan kontrak OpenAPI; `pip check`, `compileall`, diagnostik Pylance, dan `git diff --check` lulus. Encoder wajah asli belum diuji dengan foto nyata; siap audit manual.
+
+### [2026-12-05 15:09] - Tahap 2.3: Audit Log dan Schema Absensi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan Tahap 2.3 serta menambahkan kolom metrik yang belum tersedia agar data jarak wajah dan jarak masuk/pulang dapat tersimpan.
+- **File Dibuat:** `app/services/log_service.py`, `app/schemas/attendance.py`, `migrations/versions/337022cee804_add_attendance_distance_metrics.py`, `tests/test_attendance_schemas.py`, `tests/test_log_service.py`
+- **File Diubah:** `app/models/attendance.py`, `app/models/attendance_log.py`, `AI_LOG.md`
+- **Alur Kode:** `record_attendance_log()` mencatat percobaan dalam transaksi sendiri, termasuk waktu server WIB, lokasi, hasil, `jarak_meter`, dan `jarak_wajah`. Schema response mempertahankan field publik lama (`waktu`, `jenis`, `hasil`, `jarak_masuk`, `jarak_pulang`) dengan pemetaan ke kolom internal. Kolom nullable baru ditambahkan tanpa menghapus `jarak_meter` lama.
+- **Status Uji:** 16 uji unit SQLite lulus; `pip check`, `compileall`, diagnostik Pylance pada schema/service/migrasi, serta pemeriksaan whitespace lulus. SQL migrasi PostgreSQL hanya dipreview (`alembic upgrade --sql`), belum diterapkan ke database.
+
+### [2026-12-05 21:13] - Tahap 2.4: Orkestrasi Check-in/Check-out
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Melanjutkan pengembangan Tahap 2.4.
+- **File Dibuat:** `app/services/attendance_service.py`, `tests/test_attendance_service.py`
+- **File Diubah:** `app/services/face_service.py`, `tests/test_face_registration.py`, `AI_LOG.md`
+- **Alur Kode:** Service check-in memeriksa duplikasi harian, radius kantor aktif, pendaftaran dan kecocokan wajah, lalu menentukan status tepat waktu/terlambat dari pengaturan kerja WIB dan menyimpan jarak serta absensi. Check-out memerlukan check-in hari ini, memvalidasi lokasi/wajah, dan mengisi waktu serta jarak pulang. Percobaan radius/wajah yang ditolak dan absensi berhasil dicatat melalui log service. Update check-out memakai kondisi atomik agar request bersamaan tidak membuat check-out ganda.
+- **Status Uji:** 30 uji unit SQLite lulus termasuk skenario sukses/gagal, konflik check-out, pembandingan encoding, dan log; `pip check`, `compileall`, diagnostik Pylance, serta `git diff --check` lulus. Revisi database PostgreSQL `337022cee804` terverifikasi sebagai `head`, sehingga kolom metrik Tahap 2.3 sudah tersedia.
+
+### [2026-12-06 12:57] - Tahap 2.5 & Audit Minggu 2: Router Absensi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Menyelesaikan Tahap 2.5 dan menjalankan audit Minggu 2 menggunakan PostgreSQL.
+- **File Dibuat:** `app/routers/attendance_router.py`, `tests/test_attendance_router_postgres.py`
+- **File Diubah:** `app/main.py`, `requirements.txt`, `AI_LOG.md`
+- **Alur Kode:** Router mendaftarkan `POST /absen/masuk`, `POST /absen/pulang`, dan `GET /absen/saya`. Endpoint memakai bearer JWT untuk mengambil identitas karyawan dari database, menerima koordinat serta foto multipart, meneruskan check-in/check-out ke service, dan membatasi riwayat pada karyawan yang sedang login.
+- **Status Uji:** Audit end-to-end via HTTP pada PostgreSQL `presensi_db` lulus untuk autentikasi, radius ditolak, wajah tidak cocok, check-in dan check-out berhasil, duplikasi keduanya, riwayat, response, serta baris audit PostgreSQL. Fixture tes dibersihkan; tabel transaksi/log kembali kosong. Revisi `337022cee804` adalah head dan `alembic check` tidak menemukan perubahan skema. `compileall`, `pip check`, OpenAPI, dan `git diff --check` lulus. Ekstraksi/pencocokan wajah dimock; pemrosesan foto wajah nyata belum diuji.
+
+### [2026-12-06 14:32] - Tambahan pasca Tahap 2.5: Profil pengguna login
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Menambahkan endpoint profil pengguna yang mengikuti kontrak `GET /saya` pada repository lama.
+- **File Dibuat:** `tests/test_user_profile.py`
+- **File Diubah:** `app/routers/auth_router.py`, `AI_LOG.md`
+- **Alur Kode:** `GET /saya` memvalidasi bearer JWT, memakai `sub` (`employee_id`) untuk mengambil profil dari database, lalu mengembalikan `id`, `employee_id`, `nama`, `jabatan`, dan `role` melalui `UserResponse`. `password_hash` dan `face_encodings` tidak dikirim. Jalur login tetap `/auth/login`.
+- **Status Uji:** 4 uji route lulus untuk autentikasi, pemetaan profil dari identitas JWT, response publik tanpa data rahasia, user yang sudah tidak ada, dan OpenAPI. Dari 35 uji keseluruhan, 34 lulus dan satu audit PostgreSQL dilewati karena flag integrasi tidak diaktifkan. `compileall`, `pip check`, dan `git diff --check` lulus.
+
+### [2026-12-09 04:41] - Tahap 3.1: Laporan Admin
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Memulihkan instruksi proyek dan melanjutkan tahap berikutnya sesuai roadmap.
+- **File Dibuat:** `.github/copilot-instructions.md`, `app/schemas/report.py`, `app/services/report_service.py`, `app/routers/report_router.py`, `tests/test_report_routes.py`, `tests/test_report_routes_postgres.py`
+- **File Diubah:** `app/main.py`, `.memahami_aplikasi/tahap_1.md`, `AI_LOG.md`
+- **Alur Kode:** Laporan harian menampilkan semua karyawan beserta status belum absen dan memakai tanggal WIB bila tanggal tidak diberikan. Laporan log mendukung filter hasil dan limit 1–500; ringkasan mengelompokkan jumlah log per hasil. Semua endpoint laporan dibatasi untuk admin dan mengembalikan schema yang mengikuti kontrak repo lama tanpa field internal koordinat.
+- **Status Uji:** 7 uji endpoint laporan menggunakan SQLite lulus untuk karyawan belum absen, tanggal WIB default, filter/limit, log tanpa user, ringkasan, dan pembatasan admin. Dua uji integrasi laporan serta uji integrasi absensi dijalankan terhadap PostgreSQL `presensi_db`; seluruh 44 uji lulus. Fixture integrasi dibersihkan. `alembic current` mengonfirmasi `337022cee804 (head)`, `alembic check` tidak menemukan perubahan skema, dan pemeriksaan OpenAPI, Pylance, `compileall`, `pip check`, serta `git diff --check` lulus.
