@@ -31,7 +31,7 @@
 
 ### Minggu 3 — Laporan Admin & Finalisasi
 
-- [ ] **Tahap 3.1:** Laporan Admin (`schemas/report.py`, `report_router.py` + update `main.py`)
+- [x] **Tahap 3.1:** Laporan Admin (`schemas/report.py`, `report_router.py` + update `main.py`)
 - [ ] **Tahap 3.2:** Validasi Edge-case & Dokumentasi `README.md`
 - [ ] **Audit Minggu 3:** Uji end-to-end & finalisasi `AI_LOG.md`
 
@@ -200,3 +200,12 @@
 - **File Diubah:** `app/routers/auth_router.py`, `AI_LOG.md`
 - **Alur Kode:** `GET /saya` memvalidasi bearer JWT, memakai `sub` (`employee_id`) untuk mengambil profil dari database, lalu mengembalikan `id`, `employee_id`, `nama`, `jabatan`, dan `role` melalui `UserResponse`. `password_hash` dan `face_encodings` tidak dikirim. Jalur login tetap `/auth/login`.
 - **Status Uji:** 4 uji route lulus untuk autentikasi, pemetaan profil dari identitas JWT, response publik tanpa data rahasia, user yang sudah tidak ada, dan OpenAPI. Dari 35 uji keseluruhan, 34 lulus dan satu audit PostgreSQL dilewati karena flag integrasi tidak diaktifkan. `compileall`, `pip check`, dan `git diff --check` lulus.
+
+### [2026-12-09 04:41] - Tahap 3.1: Laporan Admin
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Memulihkan instruksi proyek dan melanjutkan tahap berikutnya sesuai roadmap.
+- **File Dibuat:** `.github/copilot-instructions.md`, `app/schemas/report.py`, `app/services/report_service.py`, `app/routers/report_router.py`, `tests/test_report_routes.py`, `tests/test_report_routes_postgres.py`
+- **File Diubah:** `app/main.py`, `.memahami_aplikasi/tahap_1.md`, `AI_LOG.md`
+- **Alur Kode:** Laporan harian menampilkan semua karyawan beserta status belum absen dan memakai tanggal WIB bila tanggal tidak diberikan. Laporan log mendukung filter hasil dan limit 1–500; ringkasan mengelompokkan jumlah log per hasil. Semua endpoint laporan dibatasi untuk admin dan mengembalikan schema yang mengikuti kontrak repo lama tanpa field internal koordinat.
+- **Status Uji:** 7 uji endpoint laporan menggunakan SQLite lulus untuk karyawan belum absen, tanggal WIB default, filter/limit, log tanpa user, ringkasan, dan pembatasan admin. Dua uji integrasi laporan serta uji integrasi absensi dijalankan terhadap PostgreSQL `presensi_db`; seluruh 44 uji lulus. Fixture integrasi dibersihkan. `alembic current` mengonfirmasi `337022cee804 (head)`, `alembic check` tidak menemukan perubahan skema, dan pemeriksaan OpenAPI, Pylance, `compileall`, `pip check`, serta `git diff --check` lulus.
