@@ -18,8 +18,9 @@ ENV/
 build/
 dist/
 *.egg-info/
-.github
-
+.github/
+.memahami_aplikasi/
+.mcp.json
 # Test and coverage artifacts
 .pytest_cache/
 .coverage
@@ -36,4 +37,5 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+.github/
 .github/
