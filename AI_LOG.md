@@ -32,8 +32,8 @@
 ### Minggu 3 — Laporan Admin & Finalisasi
 
 - [x] **Tahap 3.1:** Laporan Admin (`schemas/report.py`, `report_router.py` + update `main.py`)
-- [ ] **Tahap 3.2:** Validasi Edge-case & Dokumentasi `README.md`
-- [ ] **Audit Minggu 3:** Uji end-to-end & finalisasi `AI_LOG.md`
+- [x] **Tahap 3.2:** Validasi Edge-case & Dokumentasi `README`
+- [x] **Audit Minggu 3:** Uji end-to-end & finalisasi `AI_LOG.md`
 
 ---
 
@@ -209,3 +209,12 @@
 - **File Diubah:** `app/main.py`, `.memahami_aplikasi/tahap_1.md`, `AI_LOG.md`
 - **Alur Kode:** Laporan harian menampilkan semua karyawan beserta status belum absen dan memakai tanggal WIB bila tanggal tidak diberikan. Laporan log mendukung filter hasil dan limit 1–500; ringkasan mengelompokkan jumlah log per hasil. Semua endpoint laporan dibatasi untuk admin dan mengembalikan schema yang mengikuti kontrak repo lama tanpa field internal koordinat.
 - **Status Uji:** 7 uji endpoint laporan menggunakan SQLite lulus untuk karyawan belum absen, tanggal WIB default, filter/limit, log tanpa user, ringkasan, dan pembatasan admin. Dua uji integrasi laporan serta uji integrasi absensi dijalankan terhadap PostgreSQL `presensi_db`; seluruh 44 uji lulus. Fixture integrasi dibersihkan. `alembic current` mengonfirmasi `337022cee804 (head)`, `alembic check` tidak menemukan perubahan skema, dan pemeriksaan OpenAPI, Pylance, `compileall`, `pip check`, serta `git diff --check` lulus.
+
+### [2026-12-10 05:12] - Tahap 3.2 & Audit Minggu 3: Validasi edge-case dan finalisasi dokumentasi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Menyelesaikan proyek hingga tahap terakhir.
+- **File Dibuat:** Tidak ada
+- **File Diubah:** `README`, `tests/test_report_routes.py`, `.memahami_aplikasi/tahap_1.md`, `AI_LOG.md`
+- **Alur Kode:** README dilengkapi instruksi setup Python/PostgreSQL, migrasi, seeding aman, server, autentikasi, seluruh endpoint/payload, tes, dan catatan deployment. Uji edge-case laporan menegaskan tanggal invalid menghasilkan 422, tanggal tanpa absensi menampilkan status `belum_absen`, filter kosong menghasilkan list kosong, tabel log kosong menghasilkan ringkasan kosong, token invalid menghasilkan 401, dan role karyawan ditolak. Tidak ditemukan perubahan kode produksi atau skema tambahan yang diperlukan.
+- **Status Uji:** Seluruh 47 unit dan integration tests lulus dengan `RUN_POSTGRES_INTEGRATION_TESTS=1`, termasuk endpoint absensi dan laporan melalui HTTP ke PostgreSQL `presensi_db`. Data fixture unik sudah dibersihkan. OpenAPI memuat 16 path/24 operasi dengan auth pada seluruh endpoint terlindungi. Revisi database tetap `337022cee804 (head)`; `alembic check` tidak menemukan perubahan skema. `compileall`, `pip check`, pemeriksaan Pylance dan `git diff --check` lulus. Ekstraksi/pencocokan wajah tetap dimock dalam uji integrasi; akurasi foto nyata belum diverifikasi.
