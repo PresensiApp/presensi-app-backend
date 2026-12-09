@@ -207,6 +207,11 @@ Untuk check-in/check-out, kirim `multipart/form-data` berisi field `latitude`,
 `longitude`, dan satu file `foto`. Foto harus memuat tepat satu wajah yang
 dapat dideteksi dan dicocokkan dengan encoding wajah terdaftar.
 
+Endpoint `POST /absen/masuk` dan `POST /absen/pulang` membatasi setiap pengguna
+hingga satu request per detik untuk masing-masing endpoint. Request yang terlalu
+cepat mendapat HTTP `429 Too Many Requests` dengan header `Retry-After`.
+Pembatasan ini tidak berlaku untuk riwayat `GET /absen/saya`.
+
 ### Parameter laporan
 
 - `GET /laporan/harian?tanggal=2026-12-10`: tanggal opsional; default adalah
@@ -232,7 +237,8 @@ Response laporan log tidak mengeluarkan koordinat GPS mentah.
 
 Status HTTP umum: `400` untuk pelanggaran alur/validasi bisnis, `401` untuk
 autentikasi gagal, `403` untuk role yang tidak berhak, `404` untuk data tidak
-ada, `409` untuk konflik, dan `422` untuk input yang tidak valid.
+ada, `409` untuk konflik, `422` untuk input yang tidak valid, dan `429` untuk
+request absensi yang terlalu cepat.
 
 ## Pengujian dan audit
 
@@ -272,3 +278,7 @@ yang dipercaya. Gunakan HTTPS, secret key yang kuat, database terkelola dengan
 akses terbatas, dan jangan menjalankan server produksi dengan `--reload`.
 Pastikan kapasitas/ukuran unggahan foto dan kebijakan penyimpanan log sesuai
 kebutuhan deployment.
+Rate limit absensi saat ini disimpan di memori proses. Jika aplikasi dijalankan
+dengan beberapa worker atau replica, gunakan penyimpanan bersama seperti Redis
+atau rate limiting di API gateway agar batas berlaku global. State limiter
+direset saat proses aplikasi dimulai ulang.

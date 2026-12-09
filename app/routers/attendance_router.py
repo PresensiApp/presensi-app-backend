@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlmodel import Session, col, select
 
+from app.core.rate_limit import limit_attendance_requests
 from app.core.security import get_current_user
 from app.db.session import get_session
 from app.models.attendance import Attendance
@@ -47,7 +48,10 @@ def check_in(
     longitude: Annotated[float, Form(ge=-180, le=180, allow_inf_nan=False)],
     foto: Annotated[UploadFile, File(...)],
     session: Annotated[Session, Depends(get_session)],
-    identity: Annotated[dict[str, object], Depends(get_current_user)],
+    identity: Annotated[
+        dict[str, object],
+        Depends(limit_attendance_requests),
+    ],
 ) -> Attendance:
     try:
         user = _load_authenticated_user(session, identity)
@@ -70,7 +74,10 @@ def check_out(
     longitude: Annotated[float, Form(ge=-180, le=180, allow_inf_nan=False)],
     foto: Annotated[UploadFile, File(...)],
     session: Annotated[Session, Depends(get_session)],
-    identity: Annotated[dict[str, object], Depends(get_current_user)],
+    identity: Annotated[
+        dict[str, object],
+        Depends(limit_attendance_requests),
+    ],
 ) -> Attendance:
     try:
         user = _load_authenticated_user(session, identity)

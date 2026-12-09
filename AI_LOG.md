@@ -218,3 +218,12 @@
 - **File Diubah:** `README`, `tests/test_report_routes.py`, `.memahami_aplikasi/tahap_1.md`, `AI_LOG.md`
 - **Alur Kode:** README dilengkapi instruksi setup Python/PostgreSQL, migrasi, seeding aman, server, autentikasi, seluruh endpoint/payload, tes, dan catatan deployment. Uji edge-case laporan menegaskan tanggal invalid menghasilkan 422, tanggal tanpa absensi menampilkan status `belum_absen`, filter kosong menghasilkan list kosong, tabel log kosong menghasilkan ringkasan kosong, token invalid menghasilkan 401, dan role karyawan ditolak. Tidak ditemukan perubahan kode produksi atau skema tambahan yang diperlukan.
 - **Status Uji:** Seluruh 47 unit dan integration tests lulus dengan `RUN_POSTGRES_INTEGRATION_TESTS=1`, termasuk endpoint absensi dan laporan melalui HTTP ke PostgreSQL `presensi_db`. Data fixture unik sudah dibersihkan. OpenAPI memuat 16 path/24 operasi dengan auth pada seluruh endpoint terlindungi. Revisi database tetap `337022cee804 (head)`; `alembic check` tidak menemukan perubahan skema. `compileall`, `pip check`, pemeriksaan Pylance dan `git diff --check` lulus. Ekstraksi/pencocokan wajah tetap dimock dalam uji integrasi; akurasi foto nyata belum diverifikasi.
+
+### [2026-12-10 05:36] - Pengamanan tambahan: Rate limit endpoint absensi
+
+- **Model AI:** AI assistant menggunakan Copilot SDK di VS Code (nama model tidak tersedia)
+- **Prompt User:** Membatasi request berulang ke endpoint absensi untuk mencegah percobaan masuk/pulang terkirim berkali-kali.
+- **File Dibuat:** `app/core/rate_limit.py`, `tests/test_attendance_rate_limit.py`
+- **File Diubah:** `app/routers/attendance_router.py`, `README`, `.memahami_aplikasi/tahap_1.md`, `AI_LOG.md`
+- **Alur Kode:** `POST /absen/masuk` dan `POST /absen/pulang` membatasi setiap pengguna ke satu request per detik per endpoint. Percobaan lebih cepat mendapat HTTP 429 dan header `Retry-After`. State limiter memakai lock dan memori proses; tidak membatasi `GET /absen/saya` dan tidak berlaku global untuk beberapa worker/replica.
+- **Status Uji:** Ketiga test rate limit lulus, termasuk penolakan request berulang, isolasi antar pengguna/endpoint, dan pemulihan setelah satu detik. Seluruh 50 test discovery lulus dengan 3 test PostgreSQL dilewati karena `RUN_POSTGRES_INTEGRATION_TESTS` tidak diaktifkan. `compileall` dan `git diff --check` lulus. Tidak ada perubahan skema database.
