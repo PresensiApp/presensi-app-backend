@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from fastapi.testclient import TestClient
 from sqlalchemy.engine import Engine
 from sqlalchemy.pool import StaticPool
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, SQLModel, create_engine, select
 
 from app.core.security import get_current_user
 from app.db.session import get_session
@@ -214,10 +214,65 @@ class ReportRouteTests(unittest.TestCase):
             "role": "admin",
         }
 
-        for query in ("limit=0", "limit=501", "hasil=unknown"):
+        for query in (
+            "limit=0",
+            "limit=501",
+            "hasil=unknown",
+        ):
             with self.subTest(query=query):
                 response = self.client.get(f"/laporan/log?{query}")
                 self.assertEqual(response.status_code, 422)
+
+    # Menangani tanggal kalender tidak valid dan tanggal tanpa absensi.
+    def test_daily_report_handles_invalid_and_empty_dates(self) -> None:
+        app.dependency_overrides[get_current_user] = lambda: {
+            "sub": "ADM001",
+            "role": "admin",
+        }
+
+        invalid_response = self.client.get(
+            "/laporan/harian?tanggal=2026-02-30"
+        )
+        self.assertEqual(invalid_response.status_code, 422)
+
+        empty_date_response = self.client.get(
+            "/laporan/harian?tanggal=2026-12-09"
+        )
+        self.assertEqual(empty_date_response.status_code, 200)
+        self.assertEqual(empty_date_response.json()["hadir"], 0)
+        self.assertTrue(
+            all(
+                row["status"] == "belum_absen"
+                for row in empty_date_response.json()["data"]
+            )
+        )
+
+    # Mengembalikan array kosong bila filter log yang valid tidak memiliki hasil.
+    def test_log_report_returns_empty_list_for_no_matching_rows(self) -> None:
+        app.dependency_overrides[get_current_user] = lambda: {
+            "sub": "ADM001",
+            "role": "admin",
+        }
+
+        response = self.client.get("/laporan/log?hasil=ditolak_wajah")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), [])
+
+    # Mengembalikan ringkasan kosong saat belum ada catatan log.
+    def test_log_summary_returns_empty_object_without_logs(self) -> None:
+        app.dependency_overrides[get_current_user] = lambda: {
+            "sub": "ADM001",
+            "role": "admin",
+        }
+        for log in self.session.exec(select(AttendanceLog)).all():
+            self.session.delete(log)
+        self.session.commit()
+
+        response = self.client.get("/laporan/ringkasan-log")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {})
 
     # Mengelompokkan semua hasil log dan jumlahnya.
     def test_log_summary_returns_counts_grouped_by_status(self) -> None:
@@ -242,6 +297,13 @@ class ReportRouteTests(unittest.TestCase):
     def test_report_routes_require_admin(self) -> None:
         self.assertEqual(
             self.client.get("/laporan/harian").status_code,
+            401,
+        )
+        self.assertEqual(
+            self.client.get(
+                "/laporan/harian",
+                headers={"Authorization": "Bearer malformed-token"},
+            ).status_code,
             401,
         )
         app.dependency_overrides[get_current_user] = lambda: {
