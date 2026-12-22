@@ -56,14 +56,14 @@ Contoh membuat kunci:
 
 Jangan commit `.env` atau membagikan secret key. Variabel yang dibaca aplikasi:
 
-| Variabel | Kegunaan |
-|---|---|
-| `DATABASE_URL` | URL koneksi `postgresql+psycopg://...` |
-| `SECRET_KEY` | Kunci penandatangan JWT |
-| `ALGORITHM` | Algoritma JWT, biasanya `HS256` |
-| `TOKEN_MENIT` | Masa berlaku token |
-| `FACE_THRESHOLD` | Batas jarak encoding untuk kecocokan wajah |
-| `TIMEZONE` | Zona waktu server; gunakan `Asia/Jakarta` untuk WIB |
+| Variabel         | Kegunaan                                            |
+| ---------------- | --------------------------------------------------- |
+| `DATABASE_URL`   | URL koneksi `postgresql+psycopg://...`              |
+| `SECRET_KEY`     | Kunci penandatangan JWT                             |
+| `ALGORITHM`      | Algoritma JWT, biasanya `HS256`                     |
+| `TOKEN_MENIT`    | Masa berlaku token                                  |
+| `FACE_THRESHOLD` | Batas jarak encoding untuk kecocokan wajah          |
+| `TIMEZONE`       | Zona waktu server; gunakan `Asia/Jakarta` untuk WIB |
 
 ## Migrasi dan data awal
 
@@ -149,31 +149,31 @@ mengembalikan riwayat absensi akun tersebut.
 **Admin** memerlukan bearer token dengan role `admin`; endpoint **Login**
 memerlukan bearer token pengguna yang valid.
 
-| Method | Path | Akses | Keterangan |
-|---|---|---|---|
-| `GET` | `/` | Publik | Health check ringan |
-| `POST` | `/auth/login` | Publik | Login menggunakan form `username` (employee ID) dan `password` |
-| `GET` | `/saya` | Login | Profil pengguna aktif |
-| `GET` | `/users?offset=0&limit=100` | Admin | Daftar pengguna; limit 1–100 |
-| `POST` | `/users` | Admin | Membuat pengguna |
-| `GET` | `/users/{user_id}` | Admin | Detail pengguna |
-| `PATCH` | `/users/{user_id}` | Admin | Memperbarui profil atau password |
-| `DELETE` | `/users/{user_id}` | Admin | Menghapus pengguna jika tidak direferensikan transaksi |
-| `POST` | `/users/{user_id}/wajah` | Admin | Mendaftarkan 1–3 foto pada field multipart `foto` |
-| `GET` | `/locations` | Admin | Daftar lokasi kantor |
-| `POST` | `/locations` | Admin | Membuat lokasi kantor |
-| `GET` | `/locations/{location_id}` | Admin | Detail lokasi |
-| `PATCH` | `/locations/{location_id}` | Admin | Memperbarui lokasi |
-| `DELETE` | `/locations/{location_id}` | Admin | Menghapus lokasi yang tidak dipakai absensi |
-| `GET` | `/work-settings` | Admin | Membaca jadwal kerja |
-| `PATCH` | `/work-settings` | Admin | Mengubah jam masuk/pulang dan toleransi |
-| `POST` | `/cek-lokasi` | Login | Memeriksa lokasi aktif terdekat |
-| `POST` | `/absen/masuk` | Login | Check-in dengan koordinat dan foto |
-| `POST` | `/absen/pulang` | Login | Check-out dengan koordinat dan foto |
-| `GET` | `/absen/saya` | Login | Riwayat absensi sendiri |
-| `GET` | `/laporan/harian` | Admin | Rekap semua karyawan, termasuk `belum_absen` |
-| `GET` | `/laporan/log` | Admin | Log percobaan; filter `hasil`, limit 1–500 |
-| `GET` | `/laporan/ringkasan-log` | Admin | Jumlah log per hasil |
+| Method   | Path                        | Akses  | Keterangan                                                     |
+| -------- | --------------------------- | ------ | -------------------------------------------------------------- |
+| `GET`    | `/`                         | Publik | Health check ringan                                            |
+| `POST`   | `/auth/login`               | Publik | Login menggunakan form `username` (employee ID) dan `password` |
+| `GET`    | `/saya`                     | Login  | Profil pengguna aktif                                          |
+| `GET`    | `/users?offset=0&limit=100` | Admin  | Daftar pengguna; limit 1–100                                   |
+| `POST`   | `/users`                    | Admin  | Membuat pengguna                                               |
+| `GET`    | `/users/{user_id}`          | Admin  | Detail pengguna                                                |
+| `PATCH`  | `/users/{user_id}`          | Admin  | Memperbarui profil atau password                               |
+| `DELETE` | `/users/{user_id}`          | Admin  | Menghapus pengguna jika tidak direferensikan transaksi         |
+| `POST`   | `/users/{user_id}/wajah`    | Admin  | Mendaftarkan 1–3 foto pada field multipart `foto`              |
+| `GET`    | `/locations`                | Admin  | Daftar lokasi kantor                                           |
+| `POST`   | `/locations`                | Admin  | Membuat lokasi kantor                                          |
+| `GET`    | `/locations/{location_id}`  | Admin  | Detail lokasi                                                  |
+| `PATCH`  | `/locations/{location_id}`  | Admin  | Memperbarui lokasi                                             |
+| `DELETE` | `/locations/{location_id}`  | Admin  | Menghapus lokasi yang tidak dipakai absensi                    |
+| `GET`    | `/work-settings`            | Admin  | Membaca jadwal kerja                                           |
+| `PATCH`  | `/work-settings`            | Admin  | Mengubah jam masuk/pulang dan toleransi                        |
+| `POST`   | `/cek-lokasi`               | Login  | Memeriksa lokasi aktif terdekat                                |
+| `POST`   | `/absen/masuk`              | Login  | Check-in dengan koordinat dan foto                             |
+| `POST`   | `/absen/pulang`             | Login  | Check-out dengan koordinat dan foto                            |
+| `GET`    | `/absen/saya`               | Login  | Riwayat absensi sendiri                                        |
+| `GET`    | `/laporan/harian`           | Admin  | Rekap semua karyawan, termasuk `belum_absen`                   |
+| `GET`    | `/laporan/log`              | Admin  | Log percobaan; filter `hasil`, limit 1–500                     |
+| `GET`    | `/laporan/ringkasan-log`    | Admin  | Jumlah log per hasil                                           |
 
 ### Contoh payload JSON
 
@@ -282,3 +282,11 @@ Rate limit absensi saat ini disimpan di memori proses. Jika aplikasi dijalankan
 dengan beberapa worker atau replica, gunakan penyimpanan bersama seperti Redis
 atau rate limiting di API gateway agar batas berlaku global. State limiter
 direset saat proses aplikasi dimulai ulang.
+
+---
+
+title: Presensi API
+sdk: docker
+app_port: 7860
+
+---
